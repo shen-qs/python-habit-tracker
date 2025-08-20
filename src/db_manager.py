@@ -25,24 +25,17 @@ def delete_habit(conn, name: str) -> bool:
     Returns True if a habit was deleted, False otherwise.
     """
     cursor = conn.cursor()
-    # First, get the ID of the habit to delete.
     cursor.execute("SELECT id FROM habits WHERE name = ?", (name,))
     data = cursor.fetchone()
     
     if data:
         habit_id = data['id']
-        
-        # Delete all completions associated with this habit.
         cursor.execute("DELETE FROM completions WHERE habit_id = ?", (habit_id,))
-        
-        # Delete the habit itself.
         cursor.execute("DELETE FROM habits WHERE id = ?", (habit_id,))
-        
         conn.commit()
         return True
     
-    return False # No habit with that name was found. 
-
+    return False
 
 def record_completion(conn, habit_id: int, completion_date: str = None):
     """Records a completion for a given habit."""
